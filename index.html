@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第五屆飲料盃</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #FAF5F0;
+      --cocoa: #3B2F2F;
+      --mauve: #8E7476;
+      --peach: #E4B490;
+      --free-tint: #FBF1E8;
+    }
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--cocoa);
+    }
+    .jersey-shadow {
+      box-shadow: 0 4px 14px rgba(59, 47, 47, 0.08);
+    }
+    .sticker-svg {
+      filter: drop-shadow(0 2px 3px rgba(59, 47, 47, 0.16));
+    }
+    .speech-bubble {
+      position: relative;
+      background: #fff;
+      border: 2px solid var(--cocoa);
+      border-radius: 14px;
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 18px;
+      border-width: 8px 8px 0 0;
+      border-style: solid;
+      border-color: var(--cocoa) transparent transparent transparent;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.2s ease-out;
+    }
+    .tab-active {
+      background-color: var(--cocoa);
+      color: #FAF5F0;
+    }
+    .tab-inactive {
+      background-color: #FFFFFF;
+      color: var(--cocoa);
+      border: 1px solid #E5DCD3;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+  <div class="max-w-4xl mx-auto px-4 pt-5 pb-6">
+    <!-- 頂部標題區 -->
+    <header class="flex items-center justify-between gap-3 mb-5">
+      <div class="flex items-center gap-3">
+        <!-- 貼紙風姆啾 #1 頂部徽章 -->
+        <div class="w-12 h-12 rounded-full bg-white border-2 border-[#3B2F2F] flex items-center justify-center shrink-0 jersey-shadow">
+          <svg class="w-10 h-10 sticker-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <clipPath id="mujiuClipHeader">
+                <circle cx="60" cy="60" r="54" />
+              </clipPath>
+            </defs>
+            <g clip-path="url(#mujiuClipHeader)">
+              <rect width="120" height="120" fill="#FBF1E8"/>
+              <path d="M22 68 Q18 30 48 25 Q60 22 72 25 Q102 30 98 68 Q95 96 60 98 Q25 96 22 68 Z" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="5"/>
+              <ellipse cx="26" cy="60" rx="12" ry="20" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="4"/>
+              <ellipse cx="94" cy="60" rx="12" ry="20" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="4"/>
+              <path d="M52 28 Q60 12 68 28" fill="#E4B490" stroke="#3B2F2F" stroke-width="3"/>
+              <circle cx="46" cy="58" r="5" fill="#3B2F2F"/>
+              <circle cx="74" cy="58" r="5" fill="#3B2F2F"/>
+              <circle cx="44" cy="56" r="1.5" fill="#FFFFFF"/>
+              <circle cx="72" cy="56" r="1.5" fill="#FFFFFF"/>
+              <ellipse cx="60" cy="68" rx="6" ry="4.5" fill="#3B2F2F"/>
+              <ellipse cx="36" cy="70" rx="7" ry="4" fill="#F4C7C3" opacity="0.75"/>
+              <ellipse cx="84" cy="70" rx="7" ry="4" fill="#F4C7C3" opacity="0.75"/>
+              <path d="M52 75 Q60 83 68 75" fill="none" stroke="#3B2F2F" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#3B2F2F]">第五屆飲料盃</h1>
+          <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-xs">
+            <span id="syncStatus" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-[#E2D9D0] text-[#8E7476]">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span> 同步中...
+            </span>
+            <span id="lastUpdated" class="text-[11px] text-[#8E7476]"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="refreshBtn" class="px-2.5 py-2 rounded-xl bg-white hover:bg-[#FBF1E8] text-[#3B2F2F] border border-[#E2D9D0] text-xs font-bold jersey-shadow transition">
+          ↻ 更新
+        </button>
+        <button id="copyLineBtn" class="px-3 py-2 rounded-xl bg-[#8E7476] hover:bg-[#7A6264] text-white text-xs sm:text-sm font-bold jersey-shadow transition">
+          複製 LINE 賽果
+        </button>
+      </div>
+    </header>
+
+    <!-- 四大分頁導覽 -->
+    <nav class="grid grid-cols-4 gap-2 mb-5">
+      <button data-tab="leaderboard" class="tab-btn tab-active py-2.5 px-1 rounded-xl text-xs sm:text-sm font-bold transition jersey-shadow">即時排行榜</button>
+      <button data-tab="matches" class="tab-btn tab-inactive py-2.5 px-1 rounded-xl text-xs sm:text-sm font-bold transition jersey-shadow">各局賽果</button>
+      <button data-tab="drinks" class="tab-btn tab-inactive py-2.5 px-1 rounded-xl text-xs sm:text-sm font-bold transition jersey-shadow">選手與飲料</button>
+      <button data-tab="checkout" class="tab-btn tab-inactive py-2.5 px-1 rounded-xl text-xs sm:text-sm font-bold transition jersey-shadow">結帳分攤</button>
+    </nav>
+
+    <!-- 分頁 1：即時排行榜 -->
+    <section id="tab-leaderboard" class="tab-panel space-y-4">
+      <!-- 姆啾加油站 -->
+      <div id="cheerCard" class="bg-white rounded-2xl p-4 border border-[#E5DCD3] jersey-shadow flex items-center gap-3 cursor-pointer select-none">
+        <!-- 貼紙風姆啾 #2 加油站 -->
+        <svg class="w-14 h-14 shrink-0 sticker-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="mujiuClipCheer">
+              <circle cx="60" cy="60" r="56" />
+            </clipPath>
+          </defs>
+          <g clip-path="url(#mujiuClipCheer)">
+            <rect width="120" height="120" fill="#FAF5F0"/>
+            <path d="M24 72 Q22 34 50 28 Q60 25 70 28 Q98 34 96 72 Q93 98 60 100 Q27 98 24 72 Z" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="5"/>
+            <ellipse cx="26" cy="58" rx="11" ry="18" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="4"/>
+            <ellipse cx="94" cy="58" rx="11" ry="18" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="4"/>
+            <circle cx="46" cy="58" r="5" fill="#3B2F2F"/>
+            <circle cx="74" cy="58" r="5" fill="#3B2F2F"/>
+            <ellipse cx="60" cy="69" rx="6" ry="4" fill="#3B2F2F"/>
+            <path d="M51 77 Q60 85 69 77" fill="none" stroke="#3B2F2F" stroke-width="3" stroke-linecap="round"/>
+            <rect x="44" y="12" width="32" height="14" rx="7" fill="#E4B490" stroke="#3B2F2F" stroke-width="3"/>
+          </g>
+        </svg>
+        <div class="flex-1 min-w-0">
+          <div class="text-[11px] font-bold text-[#8E7476] mb-1">姆啾加油站（點我換句話）</div>
+          <div id="cheerBubble" class="speech-bubble px-3 py-2 text-sm font-bold text-[#3B2F2F] inline-block pop-in">
+            各位選手加油！前六名飲料免單衝鴨～
+          </div>
+        </div>
+      </div>
+
+      <!-- 同勝場同比值提醒 -->
+      <div id="tieAlert" class="hidden bg-amber-50 border-2 border-amber-400 text-amber-900 rounded-2xl p-3 text-sm font-bold"></div>
+
+      <!-- 排行榜表格 -->
+      <div class="bg-white rounded-2xl border border-[#E5DCD3] jersey-shadow overflow-hidden">
+        <div class="px-4 py-3 bg-[#3B2F2F] text-[#FAF5F0] flex items-center justify-between">
+          <span class="font-bold text-sm">FIVB 國際排球賽制排名</span>
+          <span class="text-[11px] opacity-85">1. 勝場數 → 2. 得失分比值</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-[#FAF5F0] text-[#8E7476] text-xs border-b border-[#E5DCD3]">
+              <tr>
+                <th class="py-2.5 px-3 text-center w-12">名次</th>
+                <th class="py-2.5 px-3">選手</th>
+                <th class="py-2.5 px-2 text-center">勝-敗</th>
+                <th class="py-2.5 px-2 text-center">得失分比</th>
+                <th class="py-2.5 px-2 text-center">總得/失</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody" class="divide-y divide-[#F0E8E0]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 2：各局賽果 -->
+    <section id="tab-matches" class="tab-panel hidden space-y-4">
+      <div id="matchesContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- 分頁 3：選手與飲料 -->
+    <section id="tab-drinks" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-[#E5DCD3] jersey-shadow overflow-hidden">
+        <div class="px-4 py-3 bg-[#3B2F2F] text-[#FAF5F0] flex items-center justify-between">
+          <span class="font-bold text-sm">選手與飲料清單（18 人）</span>
+          <span id="drinksTotalHeader" class="text-xs font-bold text-[#E4B490]">總計 $0</span>
+        </div>
+        <div id="drinksList" class="divide-y divide-[#F0E8E0]"></div>
+      </div>
+    </section>
+
+    <!-- 分頁 4：結帳分攤 -->
+    <section id="tab-checkout" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5DCD3] jersey-shadow relative overflow-hidden">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+          <div class="bg-[#FAF5F0] rounded-xl p-3 text-center">
+            <div class="text-xs text-[#8E7476]">飲料總金額</div>
+            <div id="sumTotal" class="text-xl font-black text-[#3B2F2F] mt-0.5">$0</div>
+          </div>
+          <div class="bg-[#FBF1E8] rounded-xl p-3 text-center border border-[#E4B490]">
+            <div class="text-xs text-[#8E7476]">免單名額</div>
+            <div class="text-xl font-black text-[#3B2F2F] mt-0.5">前 6 名</div>
+          </div>
+          <div class="bg-[#FAF5F0] rounded-xl p-3 text-center">
+            <div class="text-xs text-[#8E7476]">分攤人數</div>
+            <div class="text-xl font-black text-[#3B2F2F] mt-0.5">後 12 名</div>
+          </div>
+          <div class="bg-[#3B2F2F] rounded-xl p-3 text-center text-[#FAF5F0]">
+            <div class="text-xs opacity-80">每人應付（進位）</div>
+            <div id="sumPerPerson" class="text-xl font-black text-[#E4B490] mt-0.5">$0</div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-[#FAF5F0] text-[#8E7476] text-xs border-b border-[#E5DCD3]">
+              <tr>
+                <th class="py-2 px-2 text-center">名次</th>
+                <th class="py-2 px-2">選手</th>
+                <th class="py-2 px-2">飲料 / 原價</th>
+                <th class="py-2 px-2 text-right">應付</th>
+                <th class="py-2 px-2 text-center">狀態</th>
+              </tr>
+            </thead>
+            <tbody id="checkoutBody" class="divide-y divide-[#F0E8E0]"></tbody>
+          </table>
+        </div>
+
+        <!-- 貼紙風姆啾 #4 結帳核對卡角落 -->
+        <div class="flex items-end justify-end gap-2 mt-4 pt-2">
+          <div class="speech-bubble px-3 py-1.5 text-xs font-bold text-[#3B2F2F]">
+            算好啦！謝謝大家請客～
+          </div>
+          <svg class="w-12 h-12 shrink-0 sticker-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <clipPath id="mujiuClipCheckout">
+                <circle cx="60" cy="60" r="56" />
+              </clipPath>
+            </defs>
+            <g clip-path="url(#mujiuClipCheckout)">
+              <rect width="120" height="120" fill="#FBF1E8"/>
+              <path d="M22 70 Q20 32 50 26 Q60 24 70 26 Q100 32 98 70 Q94 98 60 100 Q26 98 22 70 Z" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="5"/>
+              <ellipse cx="26" cy="59" rx="11" ry="18" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="4"/>
+              <ellipse cx="94" cy="59" rx="11" ry="18" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="4"/>
+              <path d="M41 58 Q46 53 51 58" fill="none" stroke="#3B2F2F" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M69 58 Q74 53 79 58" fill="none" stroke="#3B2F2F" stroke-width="3.5" stroke-linecap="round"/>
+              <ellipse cx="60" cy="68" rx="6" ry="4" fill="#3B2F2F"/>
+              <path d="M51 76 Q60 85 69 76" fill="none" stroke="#3B2F2F" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-8 text-center text-[11px] text-[#8E7476]/80">
+      資料由 Google 試算表每 15 秒自動同步（唯讀觀賽模式）
+    </footer>
+  </div>
+
+  <!-- 貼紙風姆啾 #3 右下角浮動小幫手（不遮擋底部按鈕） -->
+  <div class="fixed bottom-4 right-4 z-10 pointer-events-none flex flex-col items-end gap-1">
+    <div id="floatBubble" class="pointer-events-auto cursor-pointer speech-bubble px-2.5 py-1 text-[11px] font-bold text-[#3B2F2F] shadow-sm">
+      加油！
+    </div>
+    <svg id="floatMascot" class="pointer-events-auto cursor-pointer w-12 h-12 sticker-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="mujiuClipFloat">
+          <circle cx="60" cy="60" r="56" />
+        </clipPath>
+      </defs>
+      <g clip-path="url(#mujiuClipFloat)">
+        <rect width="120" height="120" fill="#E4B490"/>
+        <path d="M24 72 Q22 34 50 28 Q60 25 70 28 Q98 34 96 72 Q93 98 60 100 Q27 98 24 72 Z" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="5"/>
+        <ellipse cx="26" cy="58" rx="11" ry="18" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="4"/>
+        <ellipse cx="94" cy="58" rx="11" ry="18" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="4"/>
+        <circle cx="46" cy="58" r="5" fill="#3B2F2F"/>
+        <circle cx="74" cy="58" r="5" fill="#3B2F2F"/>
+        <ellipse cx="60" cy="69" rx="6" ry="4" fill="#3B2F2F"/>
+        <path d="M52 76 Q60 83 68 76" fill="none" stroke="#3B2F2F" stroke-width="3" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#3B2F2F] text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg"></div>
+
+  <script>
+    const CSV_URLS = [
+      'https://docs.google.com/spreadsheets/d/e/2PACX-1vQdPqupwlauqtfCbp2xEIMkrHWjFYluBQp8O0YrR0y7zYdHzIBb2zpMHaqBjfA5eVOIlM1l4Ch2MP8n/pub?gid=0&single=true&output=csv',
+      'https://docs.google.com/spreadsheets/d/e/2PACX-1vQdPqupwlauqtfCbp2xEIMkrHWjFYluBQp8O0YrR0y7zYdHzIBb2zpMHaqBjfA5eVOIlM1l4Ch2MP8n/pub?gid=2085142097&single=true&output=csv'
+    ];
+
+    const PLAYER_NAMES = [
+      '叻', '禧兒', '雯翎', '小安', 'EJ', '雅雅', '逼逼', '寶媽', 'May',
+      '球球', '許晉豪強', '恩嘩', '泳甲', '智軒', '裕成', 'yuan', '鈞', '俗頭'
+    ];
+    const CHEER_QUOTES = [
+      '各位選手加油！前六名飲料免單衝鴨～',
+      '接球穩一點，珍奶就在前面等你！',
+      'Deuce 也不要慌，比值很重要喔～',
+      '姆啾在場邊幫大家搖尾巴加油！',
+      '今天誰請客？打完這局見真章！'
+    ];
+    const FLOAT_QUOTES = ['加油！', '衝鴨～', '要喝珍奶嗎？', '發球進喔！'];
+
+    let currentTab = 'leaderboard';
+    let cheerIdx = 0;
+    let floatIdx = 0;
+    let state = {
+      players: PLAYER_NAMES.map(name => ({ name, drink: '', price: 0, paid: false })),
+      matches: Array.from({ length: 9 }, (_, i) => ({ set: i + 1, scoreA: '', scoreB: '', teamA: [], teamB: [] }))
+    };
+
+    // 標準 CSV 解析器（支援引號內含逗號）
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            cell += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          row.push(cell.trim());
+          cell = '';
+        } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cell.trim());
+          if (row.some(c => c !== '')) rows.push(row);
+          row = [];
+          cell = '';
+        } else {
+          cell += ch;
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell.trim());
+        if (row.some(c => c !== '')) rows.push(row);
+      }
+      return rows;
+    }
+
+    function splitNames(str) {
+      if (!str) return [];
+      return str.split(/[、,，\s\/]+/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function parsePlayersSheet(rows) {
+      const dataRows = rows.slice(1);
+      const map = new Map();
+      dataRows.forEach(r => {
+        const name = (r[0] || '').trim();
+        if (!name) return;
+        const drink = (r[1] || '').trim();
+        const price = Number((r[2] || '').replace(/[^\d.]/g, '')) || 0;
+        const paidRaw = (r[3] || '').trim().toLowerCase();
+        const paid = ['是', '已繳', 'yes', 'y', 'true', '1', 'v', '✓'].includes(paidRaw);
+        map.set(name, { name, drink, price, paid });
+      });
+      return PLAYER_NAMES.map(name => map.get(name) || { name, drink: '', price: 0, paid: false });
+    }
+
+    function parseMatchesSheet(rows) {
+      const dataRows = rows.slice(1);
+      const matches = Array.from({ length: 9 }, (_, i) => ({
+        set: i + 1,
+        scoreA: '',
+        scoreB: '',
+        teamA: [],
+        teamB: []
+      }));
+      dataRows.forEach((r, idx) => {
+        const setNum = Number((r[0] || '').replace(/[^\d]/g, '')) || (idx + 1);
+        if (setNum < 1 || setNum > 9) return;
+        const scoreA = r[1] === undefined || r[1] === '' ? '' : Number(r[1]);
+        const scoreB = r[2] === undefined || r[2] === '' ? '' : Number(r[2]);
+        const teamA = splitNames(r[3] || '');
+        const teamB = splitNames(r[4] || '');
+        matches[setNum - 1] = {
+          set: setNum,
+          scoreA: isNaN(scoreA) ? '' : scoreA,
+          scoreB: isNaN(scoreB) ? '' : scoreB,
+          teamA,
+          teamB
+        };
+      });
+      return matches;
+    }
+
+    function setSyncStatus(colorClass, text) {
+      document.getElementById('syncStatus').innerHTML = `<span class="w-2 h-2 rounded-full ${colorClass}"></span> ${text}`;
+    }
+
+    async function fetchSheetData(showFeedback = false) {
+      try {
+        const cacheBust = `&t=${Date.now()}`;
+        const [res1, res2] = await Promise.all([
+          fetch(CSV_URLS[0] + cacheBust),
+          fetch(CSV_URLS[1] + cacheBust)
+        ]);
+        if (!res1.ok || !res2.ok) throw new Error('HTTP ' + res1.status);
+        const [txt1, txt2] = await Promise.all([res1.text(), res2.text()]);
+        const rows1 = parseCSV(txt1);
+        const rows2 = parseCSV(txt2);
+
+        // 自動辨識哪一份是「賽果」哪一份是「選手與飲料」
+        const isRows1Matches = rows1[0] && rows1[0].some(h => h.includes('局') || h.includes('A隊') || h.includes('分數'));
+        const playersRows = isRows1Matches ? rows2 : rows1;
+        const matchesRows = isRows1Matches ? rows1 : rows2;
+
+        if (playersRows.length > 0) state.players = parsePlayersSheet(playersRows);
+        if (matchesRows.length > 0) state.matches = parseMatchesSheet(matchesRows);
+
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        setSyncStatus('bg-emerald-500', '即時同步中');
+        document.getElementById('lastUpdated').textContent = `更新 ${hh}:${mm}:${ss}`;
+        renderAll();
+        if (showFeedback) showToast('已更新最新戰況！');
+      } catch (err) {
+        console.error('Sync error:', err);
+        setSyncStatus('bg-rose-500', '同步失敗，請稍後再試');
+        if (showFeedback) showToast('讀取試算表失敗，請確認網路連線');
+      }
+    }
+
+    function computeRankings() {
+      const stats = state.players.map(p => ({
+        ...p,
+        wins: 0,
+        losses: 0,
+        scored: 0,
+        conceded: 0,
+        ratio: 0,
+        ratioText: '0.000'
+      }));
+      const map = new Map(stats.map(s => [s.name, s]));
+
+      state.matches.forEach(m => {
+        const hasA = m.scoreA !== '' && !isNaN(m.scoreA);
+        const hasB = m.scoreB !== '' && !isNaN(m.scoreB);
+        if (!hasA || !hasB) return;
+        const a = Number(m.scoreA);
+        const b = Number(m.scoreB);
+        if (a === b) return;
+        const aWin = a > b;
+
+        m.teamA.forEach(name => {
+          const s = map.get(name);
+          if (!s) return;
+          s.scored += a;
+          s.conceded += b;
+          if (aWin) s.wins++; else s.losses++;
+        });
+        m.teamB.forEach(name => {
+          const s = map.get(name);
+          if (!s) return;
+          s.scored += b;
+          s.conceded += a;
+          if (!aWin) s.wins++; else s.losses++;
+        });
+      });
+
+      stats.forEach(s => {
+        if (s.scored === 0 && s.conceded === 0) {
+          s.ratio = 0;
+          s.ratioText = '0.000';
+        } else if (s.conceded === 0 && s.scored > 0) {
+          s.ratio = Infinity;
+          s.ratioText = 'MAX';
+        } else {
+          s.ratio = s.scored / s.conceded;
+          s.ratioText = s.ratio.toFixed(3);
+        }
+      });
+
+      stats.sort((x, y) => {
+        if (y.wins !== x.wins) return y.wins - x.wins;
+        if (y.ratio !== x.ratio) return y.ratio - x.ratio;
+        return PLAYER_NAMES.indexOf(x.name) - PLAYER_NAMES.indexOf(y.name);
+      });
+
+      return stats;
+    }
+
+    function renderLeaderboard() {
+      const ranked = computeRankings();
+      const body = document.getElementById('leaderboardBody');
+      const tieAlert = document.getElementById('tieAlert');
+
+      const r6 = ranked[5];
+      const r7 = ranked[6];
+      const isTied = r6 && r7 && r6.wins === r7.wins && r6.ratioText === r7.ratioText && (r6.wins > 0 || r6.scored > 0);
+      if (isTied) {
+        tieAlert.textContent = `⚠️ 同勝場同比值待定：第 6 名「${r6.name}」與第 7 名「${r7.name}」戰績完全相同，請以直接對戰或現場 PK 決定免單！`;
+        tieAlert.classList.remove('hidden');
+      } else {
+        tieAlert.classList.add('hidden');
+      }
+
+      body.innerHTML = ranked.map((p, idx) => {
+        const rank = idx + 1;
+        const isFree = rank <= 6;
+        const rowBg = isFree ? 'bg-[#FBF1E8]' : 'bg-white';
+        const divider = rank === 6 ? 'border-b-[3px] border-dashed border-[#E4B490]' : '';
+        return `
+          <tr class="${rowBg} ${divider}">
+            <td class="py-2.5 px-3 text-center font-black ${isFree ? 'text-[#3B2F2F]' : 'text-[#8E7476]'}">${rank}</td>
+            <td class="py-2.5 px-3 font-bold text-[#3B2F2F]">
+              ${p.name}
+              ${isFree ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded-full bg-[#E4B490]/40 text-[#3B2F2F]">免單</span>' : ''}
+            </td>
+            <td class="py-2.5 px-2 text-center font-bold">${p.wins}-${p.losses}</td>
+            <td class="py-2.5 px-2 text-center font-mono text-xs font-bold text-[#8E7476]">${p.ratioText}</td>
+            <td class="py-2.5 px-2 text-center text-xs text-[#8E7476]">${p.scored}/${p.conceded}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderMatches() {
+      document.getElementById('matchesContainer').innerHTML = state.matches.map(m => `
+        <div class="bg-white rounded-2xl p-4 border border-[#E5DCD3] jersey-shadow">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#F0E8E0]">
+            <span class="font-black text-sm text-[#3B2F2F]">第 ${m.set} 局</span>
+            <div class="flex items-center gap-2 font-black text-base">
+              <span class="text-[#3B2F2F]">A ${m.scoreA === '' ? '-' : m.scoreA}</span>
+              <span class="text-[#8E7476]">:</span>
+              <span class="text-[#8E7476]">${m.scoreB === '' ? '-' : m.scoreB} B</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 text-xs">
+            <div class="bg-[#FAF5F0] rounded-lg px-2.5 py-2">
+              <span class="font-bold text-[#3B2F2F]">A隊：</span>${m.teamA.length ? m.teamA.join('、') : '<span class="text-[#8E7476]">尚未分隊</span>'}
+            </div>
+            <div class="bg-[#FAF5F0] rounded-lg px-2.5 py-2">
+              <span class="font-bold text-[#8E7476]">B隊：</span>${m.teamB.length ? m.teamB.join('、') : '<span class="text-[#8E7476]">尚未分隊</span>'}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderDrinks() {
+      const total = state.players.reduce((s, p) => s + (Number(p.price) || 0), 0);
+      document.getElementById('drinksTotalHeader').textContent = `總計 $${total}`;
+      document.getElementById('drinksList').innerHTML = state.players.map(p => `
+        <div class="flex items-center justify-between px-4 py-2.5 text-sm">
+          <span class="font-bold text-[#3B2F2F]">${p.name}</span>
+          <div class="flex items-center gap-3">
+            <span class="text-[#8E7476]">${p.drink || '—'}</span>
+            <span class="font-bold text-[#3B2F2F] w-14 text-right">$${p.price || 0}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCheckout() {
+      const ranked = computeRankings();
+      const total = state.players.reduce((s, p) => s + (Number(p.price) || 0), 0);
+      const perPerson = Math.ceil(total / 12);
+      document.getElementById('sumTotal').textContent = `$${total}`;
+      document.getElementById('sumPerPerson').textContent = `$${perPerson}`;
+      document.getElementById('checkoutBody').innerHTML = ranked.map((p, idx) => {
+        const rank = idx + 1;
+        const isFree = rank <= 6;
+        const owe = isFree ? 0 : perPerson;
+        return `
+          <tr class="${isFree ? 'bg-[#FBF1E8]' : 'bg-white'}">
+            <td class="py-2.5 px-2 text-center font-black text-xs">${rank}</td>
+            <td class="py-2.5 px-2 font-bold text-[#3B2F2F]">${p.name}</td>
+            <td class="py-2.5 px-2 text-xs text-[#8E7476]">${p.drink || '—'} ($${p.price || 0})</td>
+            <td class="py-2.5 px-2 text-right font-black ${isFree ? 'text-[#8E7476]' : 'text-[#3B2F2F]'}">$${owe}</td>
+            <td class="py-2.5 px-2 text-center">
+              ${isFree
+                ? '<span class="text-xs font-bold text-[#8E7476]">免單</span>'
+                : `<span class="px-2 py-0.5 rounded-full text-xs font-bold ${p.paid ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-50 text-rose-600'}">${p.paid ? '已繳' : '未繳'}</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderLeaderboard();
+      renderMatches();
+      renderDrinks();
+      renderCheckout();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2000);
+    }
+
+    // 分頁切換
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentTab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.className = b.dataset.tab === currentTab
+            ? 'tab-btn tab-active py-2.5 px-1 rounded-xl text-xs sm:text-sm font-bold transition jersey-shadow'
+            : 'tab-btn tab-inactive py-2.5 px-1 rounded-xl text-xs sm:text-sm font-bold transition jersey-shadow';
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => {
+          p.classList.toggle('hidden', p.id !== `tab-${currentTab}`);
+        });
+      });
+    });
+
+    // 互動氣泡
+    document.getElementById('cheerCard').addEventListener('click', () => {
+      cheerIdx = (cheerIdx + 1) % CHEER_QUOTES.length;
+      const b = document.getElementById('cheerBubble');
+      b.classList.remove('pop-in');
+      void b.offsetWidth;
+      b.textContent = CHEER_QUOTES[cheerIdx];
+      b.classList.add('pop-in');
+    });
+
+    function cycleFloat() {
+      floatIdx = (floatIdx + 1) % FLOAT_QUOTES.length;
+      document.getElementById('floatBubble').textContent = FLOAT_QUOTES[floatIdx];
+    }
+    document.getElementById('floatBubble').addEventListener('click', cycleFloat);
+    document.getElementById('floatMascot').addEventListener('click', cycleFloat);
+
+    // 手動更新
+    document.getElementById('refreshBtn').addEventListener('click', () => fetchSheetData(true));
+
+    // 複製 LINE 賽果
+    document.getElementById('copyLineBtn').addEventListener('click', () => {
+      const ranked = computeRankings();
+      const total = state.players.reduce((s, p) => s + (Number(p.price) || 0), 0);
+      const perPerson = Math.ceil(total / 12);
+      const lines = [
+        '🏐 第五屆飲料盃｜即時戰況',
+        '（FIVB 賽制：勝場數 → 得失分比值）',
+        ''
+      ];
+      ranked.forEach((p, i) => {
+        const tag = i < 6 ? ' [免單]' : '';
+        lines.push(`${i + 1}. ${p.name}｜${p.wins}勝${p.losses}敗｜比值 ${p.ratioText}${tag}`);
+      });
+      lines.push('');
+      lines.push(`🧋 飲料總額：$${total}｜後12名每人：$${perPerson}`);
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        showToast('已複製 LINE 賽果摘要！');
+      }).catch(() => {
+        showToast('複製失敗，請手動選取');
+      });
+    });
+
+    // 啟動與定時自動同步（每 15 秒）
+    renderAll();
+    fetchSheetData(false);
+    setInterval(() => fetchSheetData(false), 15000);
+  </script>
+</body>
+</html>
