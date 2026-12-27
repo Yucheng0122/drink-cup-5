@@ -256,7 +256,7 @@
     </section>
 
     <footer class="mt-8 text-center text-[11px] text-[#8E7476]/80">
-      資料由 Google 試算表每 15 秒自動同步（唯讀觀賽模式）
+      資料由 Google 試算表每 60 秒自動同步（唯讀觀賽模式）
     </footer>
   </div>
 
@@ -293,6 +293,7 @@
       'https://docs.google.com/spreadsheets/d/e/2PACX-1vQdPqupwlauqtfCbp2xEIMkrHWjFYluBQp8O0YrR0y7zYdHzIBb2zpMHaqBjfA5eVOIlM1l4Ch2MP8n/pub?gid=2085142097&single=true&output=csv'
     ];
 
+    const CACHE_KEY = 'drink_cup_5_cache';
     const PLAYER_NAMES = [
       '叻', '禧兒', '雯翎', '小安', 'EJ', '雅雅', '逼逼', '寶媽', 'May',
       '球球', '許晉豪強', '恩嘩', '泳甲', '智軒', '裕成', 'yuan', '鈞', '俗頭'
@@ -313,6 +314,17 @@
       players: PLAYER_NAMES.map(name => ({ name, drink: '', price: 0, paid: false })),
       matches: Array.from({ length: 9 }, (_, i) => ({ set: i + 1, scoreA: '', scoreB: '', teamA: [], teamB: [] }))
     };
+
+    // 啟動時先讀取上次成功快取的資料，避免一打開或重整先閃空白
+    try {
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && Array.isArray(parsed.players) && Array.isArray(parsed.matches)) {
+          state = parsed;
+        }
+      }
+    } catch (e) {}
 
     // 標準 CSV 解析器（支援引號內含逗號）
     function parseCSV(text) {
@@ -405,8 +417,8 @@
       try {
         const cacheBust = `&t=${Date.now()}`;
         const [res1, res2] = await Promise.all([
-          fetch(CSV_URLS[0] + cacheBust),
-          fetch(CSV_URLS[1] + cacheBust)
+          fetch(CSV_URLS[0] + cacheBust, { cache: 'no-store' }),
+          fetch(CSV_URLS[1] + cacheBust, { cache: 'no-store' })
         ]);
         if (!res1.ok || !res2.ok) throw new Error('HTTP ' + res1.status);
         const [txt1, txt2] = await Promise.all([res1.text(), res2.text()]);
@@ -418,8 +430,20 @@
         const playersRows = isRows1Matches ? rows2 : rows1;
         const matchesRows = isRows1Matches ? rows1 : rows2;
 
-        if (playersRows.length > 0) state.players = parsePlayersSheet(playersRows);
-        if (matchesRows.length > 0) state.matches = parseMatchesSheet(matchesRows);
+        // 防呆：必須超過標題列且真的有資料，才允許覆蓋，防止抓到空白把畫面洗掉
+        if (playersRows.length > 1) {
+          const parsedPlayers = parsePlayersSheet(playersRows);
+          if (parsedPlayers.length > 0) state.players = parsedPlayers;
+        }
+        if (matchesRows.length > 1) {
+          const parsedMatches = parseMatchesSheet(matchesRows);
+          const hasAnyData = parsedMatches.some(m => m.scoreA !== '' || m.scoreB !== '' || m.teamA.length > 0 || m.teamB.length > 0);
+          if (hasAnyData) state.matches = parsedMatches;
+        }
+
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(state));
+        } catch (e) {}
 
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
@@ -431,8 +455,8 @@
         if (showFeedback) showToast('已更新最新戰況！');
       } catch (err) {
         console.error('Sync error:', err);
-        setSyncStatus('bg-rose-500', '同步失敗，請稍後再試');
-        if (showFeedback) showToast('讀取試算表失敗，請確認網路連線');
+        setSyncStatus('bg-amber-400', '暫用快取資料');
+        if (showFeedback) showToast('讀取試算表失敗，保留目前顯示');
       }
     }
 
@@ -665,10 +689,10 @@
       });
     });
 
-    // 啟動與定時自動同步（每 15 秒）
+    // 啟動與定時自動同步（每 60 秒）
     renderAll();
     fetchSheetData(false);
-    setInterval(() => fetchSheetData(false), 15000);
+    setInterval(() => fetchSheetData(false), 60000);
   </script>
 </body>
 </html>
