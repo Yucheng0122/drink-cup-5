@@ -66,29 +66,8 @@
     <header class="flex items-center justify-between gap-3 mb-5">
       <div class="flex items-center gap-3">
         <!-- 貼紙風姆啾 #1 頂部徽章 -->
-        <div class="w-12 h-12 rounded-full bg-white border-2 border-[#3B2F2F] flex items-center justify-center shrink-0 jersey-shadow">
-          <svg class="w-10 h-10 sticker-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <clipPath id="mujiuClipHeader">
-                <circle cx="60" cy="60" r="54" />
-              </clipPath>
-            </defs>
-            <g clip-path="url(#mujiuClipHeader)">
-              <rect width="120" height="120" fill="#FBF1E8"/>
-              <path d="M22 68 Q18 30 48 25 Q60 22 72 25 Q102 30 98 68 Q95 96 60 98 Q25 96 22 68 Z" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="5"/>
-              <ellipse cx="26" cy="60" rx="12" ry="20" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="4"/>
-              <ellipse cx="94" cy="60" rx="12" ry="20" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="4"/>
-              <path d="M52 28 Q60 12 68 28" fill="#E4B490" stroke="#3B2F2F" stroke-width="3"/>
-              <circle cx="46" cy="58" r="5" fill="#3B2F2F"/>
-              <circle cx="74" cy="58" r="5" fill="#3B2F2F"/>
-              <circle cx="44" cy="56" r="1.5" fill="#FFFFFF"/>
-              <circle cx="72" cy="56" r="1.5" fill="#FFFFFF"/>
-              <ellipse cx="60" cy="68" rx="6" ry="4.5" fill="#3B2F2F"/>
-              <ellipse cx="36" cy="70" rx="7" ry="4" fill="#F4C7C3" opacity="0.75"/>
-              <ellipse cx="84" cy="70" rx="7" ry="4" fill="#F4C7C3" opacity="0.75"/>
-              <path d="M52 75 Q60 83 68 75" fill="none" stroke="#3B2F2F" stroke-width="3" stroke-linecap="round"/>
-            </g>
-          </svg>
+        <div class="w-12 h-12 rounded-full bg-white border-2 border-[#3B2F2F] flex items-center justify-center shrink-0 overflow-hidden jersey-shadow">
+          <img src="mujiu.png" alt="姆啾" class="w-11 h-11 rounded-full object-contain" />
         </div>
         <div>
           <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#3B2F2F]">第五屆飲料盃</h1>
@@ -124,24 +103,7 @@
       <!-- 姆啾加油站 -->
       <div id="cheerCard" class="bg-white rounded-2xl p-4 border border-[#E5DCD3] jersey-shadow flex items-center gap-3 cursor-pointer select-none">
         <!-- 貼紙風姆啾 #2 加油站 -->
-        <svg class="w-14 h-14 shrink-0 sticker-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <clipPath id="mujiuClipCheer">
-              <circle cx="60" cy="60" r="56" />
-            </clipPath>
-          </defs>
-          <g clip-path="url(#mujiuClipCheer)">
-            <rect width="120" height="120" fill="#FAF5F0"/>
-            <path d="M24 72 Q22 34 50 28 Q60 25 70 28 Q98 34 96 72 Q93 98 60 100 Q27 98 24 72 Z" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="5"/>
-            <ellipse cx="26" cy="58" rx="11" ry="18" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="4"/>
-            <ellipse cx="94" cy="58" rx="11" ry="18" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="4"/>
-            <circle cx="46" cy="58" r="5" fill="#3B2F2F"/>
-            <circle cx="74" cy="58" r="5" fill="#3B2F2F"/>
-            <ellipse cx="60" cy="69" rx="6" ry="4" fill="#3B2F2F"/>
-            <path d="M51 77 Q60 85 69 77" fill="none" stroke="#3B2F2F" stroke-width="3" stroke-linecap="round"/>
-            <rect x="44" y="12" width="32" height="14" rx="7" fill="#E4B490" stroke="#3B2F2F" stroke-width="3"/>
-          </g>
-        </svg>
+        <img src="mujiu.png" alt="姆啾" class="w-16 h-16 shrink-0 object-contain sticker-svg" />
         <div class="flex-1 min-w-0">
           <div class="text-[11px] font-bold text-[#8E7476] mb-1">姆啾加油站（點我換句話）</div>
           <div id="cheerBubble" class="speech-bubble px-3 py-2 text-sm font-bold text-[#3B2F2F] inline-block pop-in">
@@ -234,23 +196,7 @@
           <div class="speech-bubble px-3 py-1.5 text-xs font-bold text-[#3B2F2F]">
             算好啦！謝謝大家請客～
           </div>
-          <svg class="w-12 h-12 shrink-0 sticker-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <clipPath id="mujiuClipCheckout">
-                <circle cx="60" cy="60" r="56" />
-              </clipPath>
-            </defs>
-            <g clip-path="url(#mujiuClipCheckout)">
-              <rect width="120" height="120" fill="#FBF1E8"/>
-              <path d="M22 70 Q20 32 50 26 Q60 24 70 26 Q100 32 98 70 Q94 98 60 100 Q26 98 22 70 Z" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="5"/>
-              <ellipse cx="26" cy="59" rx="11" ry="18" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="4"/>
-              <ellipse cx="94" cy="59" rx="11" ry="18" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="4"/>
-              <path d="M41 58 Q46 53 51 58" fill="none" stroke="#3B2F2F" stroke-width="3.5" stroke-linecap="round"/>
-              <path d="M69 58 Q74 53 79 58" fill="none" stroke="#3B2F2F" stroke-width="3.5" stroke-linecap="round"/>
-              <ellipse cx="60" cy="68" rx="6" ry="4" fill="#3B2F2F"/>
-              <path d="M51 76 Q60 85 69 76" fill="none" stroke="#3B2F2F" stroke-width="3" stroke-linecap="round"/>
-            </g>
-          </svg>
+          <img src="mujiu.png" alt="姆啾" class="w-14 h-14 shrink-0 object-contain sticker-svg" />
         </div>
       </div>
     </section>
@@ -265,23 +211,7 @@
     <div id="floatBubble" class="pointer-events-auto cursor-pointer speech-bubble px-2.5 py-1 text-[11px] font-bold text-[#3B2F2F] shadow-sm">
       加油！
     </div>
-    <svg id="floatMascot" class="pointer-events-auto cursor-pointer w-12 h-12 sticker-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <clipPath id="mujiuClipFloat">
-          <circle cx="60" cy="60" r="56" />
-        </clipPath>
-      </defs>
-      <g clip-path="url(#mujiuClipFloat)">
-        <rect width="120" height="120" fill="#E4B490"/>
-        <path d="M24 72 Q22 34 50 28 Q60 25 70 28 Q98 34 96 72 Q93 98 60 100 Q27 98 24 72 Z" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="5"/>
-        <ellipse cx="26" cy="58" rx="11" ry="18" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="4"/>
-        <ellipse cx="94" cy="58" rx="11" ry="18" fill="#FFFFFF" stroke="#3B2F2F" stroke-width="4"/>
-        <circle cx="46" cy="58" r="5" fill="#3B2F2F"/>
-        <circle cx="74" cy="58" r="5" fill="#3B2F2F"/>
-        <ellipse cx="60" cy="69" rx="6" ry="4" fill="#3B2F2F"/>
-        <path d="M52 76 Q60 83 68 76" fill="none" stroke="#3B2F2F" stroke-width="3" stroke-linecap="round"/>
-      </g>
-    </svg>
+    <img id="floatMascot" src="mujiu.png" alt="姆啾" class="pointer-events-auto cursor-pointer w-16 h-16 object-contain sticker-svg" />
   </div>
 
   <!-- Toast 提示 -->
