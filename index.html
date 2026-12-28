@@ -360,15 +360,13 @@
         const playersRows = isRows1Matches ? rows2 : rows1;
         const matchesRows = isRows1Matches ? rows1 : rows2;
 
-        // 防呆：必須超過標題列且真的有資料，才允許覆蓋，防止抓到空白把畫面洗掉
+        // 方法 2 防呆：必須超過標題列（>= 2 列）才覆蓋，清空分數／名單時可正常歸零
         if (playersRows.length > 1) {
           const parsedPlayers = parsePlayersSheet(playersRows);
           if (parsedPlayers.length > 0) state.players = parsedPlayers;
         }
         if (matchesRows.length > 1) {
-          const parsedMatches = parseMatchesSheet(matchesRows);
-          const hasAnyData = parsedMatches.some(m => m.scoreA !== '' || m.scoreB !== '' || m.teamA.length > 0 || m.teamB.length > 0);
-          if (hasAnyData) state.matches = parsedMatches;
+          state.matches = parseMatchesSheet(matchesRows);
         }
 
         try {
