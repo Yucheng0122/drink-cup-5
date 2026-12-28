@@ -171,7 +171,7 @@
             <div class="text-xl font-black text-[#3B2F2F] mt-0.5">後 12 名</div>
           </div>
           <div class="bg-[#3B2F2F] rounded-xl p-3 text-center text-[#FAF5F0]">
-            <div class="text-xs opacity-80">每人應付（進位）</div>
+            <div class="text-xs opacity-80">每人額外分攤（進位）</div>
             <div id="sumPerPerson" class="text-xl font-black text-[#E4B490] mt-0.5">$0</div>
           </div>
         </div>
@@ -522,19 +522,26 @@
     function renderCheckout() {
       const ranked = computeRankings();
       const total = state.players.reduce((s, p) => s + (Number(p.price) || 0), 0);
-      const perPerson = Math.ceil(total / 12);
+      // 前 6 名免單者的飲料總額 ÷ 12（無條件進位）
+      const freeTotal = ranked.slice(0, 6).reduce((s, p) => s + (Number(p.price) || 0), 0);
+      const sharePerPerson = Math.ceil(freeTotal / 12);
+
       document.getElementById('sumTotal').textContent = `$${total}`;
-      document.getElementById('sumPerPerson').textContent = `$${perPerson}`;
+      document.getElementById('sumPerPerson').textContent = `$${sharePerPerson}`;
       document.getElementById('checkoutBody').innerHTML = ranked.map((p, idx) => {
         const rank = idx + 1;
         const isFree = rank <= 6;
-        const owe = isFree ? 0 : perPerson;
+        const ownPrice = Number(p.price) || 0;
+        const owe = isFree ? 0 : ownPrice + sharePerPerson;
         return `
           <tr class="${isFree ? 'bg-[#FBF1E8]' : 'bg-white'}">
             <td class="py-2.5 px-2 text-center font-black text-xs">${rank}</td>
             <td class="py-2.5 px-2 font-bold text-[#3B2F2F]">${p.name}</td>
-            <td class="py-2.5 px-2 text-xs text-[#8E7476]">${p.drink || '—'} ($${p.price || 0})</td>
-            <td class="py-2.5 px-2 text-right font-black ${isFree ? 'text-[#8E7476]' : 'text-[#3B2F2F]'}">$${owe}</td>
+            <td class="py-2.5 px-2 text-xs text-[#8E7476]">${p.drink || '—'} ($${ownPrice})</td>
+            <td class="py-2.5 px-2 text-right font-black ${isFree ? 'text-[#8E7476]' : 'text-[#3B2F2F]'}">
+              $${owe}
+              ${!isFree ? `<div class="text-[10px] font-normal text-[#8E7476]">$${ownPrice}+$${sharePerPerson}</div>` : ''}
+            </td>
             <td class="py-2.5 px-2 text-center">
               ${isFree
                 ? '<span class="text-xs font-bold text-[#8E7476]">免單</span>'
@@ -598,9 +605,10 @@
     document.getElementById('copyLineBtn').addEventListener('click', () => {
       const ranked = computeRankings();
       const total = state.players.reduce((s, p) => s + (Number(p.price) || 0), 0);
-      const perPerson = Math.ceil(total / 12);
+      const freeTotal = ranked.slice(0, 6).reduce((s, p) => s + (Number(p.price) || 0), 0);
+      const sharePerPerson = Math.ceil(freeTotal / 12);
       const lines = [
-        '🏐 第五屆飲料盃｜即時戰況',
+        '🏐 第五屆飲料盃｜誰來買單',
         '（FIVB 賽制：勝場數 → 得失分比值）',
         ''
       ];
@@ -609,7 +617,7 @@
         lines.push(`${i + 1}. ${p.name}｜${p.wins}勝${p.losses}敗｜比值 ${p.ratioText}${tag}`);
       });
       lines.push('');
-      lines.push(`🧋 飲料總額：$${total}｜後12名每人：$${perPerson}`);
+      lines.push(`🧋 飲料總額：$${total}｜前6免單總額：$${freeTotal}｜後12名額外分攤：$${sharePerPerson}（+各自飲料原價）`);
       navigator.clipboard.writeText(lines.join('\n')).then(() => {
         showToast('已複製 LINE 賽果摘要！');
       }).catch(() => {
